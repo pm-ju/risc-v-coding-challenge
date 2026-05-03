@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISC-V Game of Life</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header id="topbar">
+            <div class="topbar-left">
+                <h1 id="logo">risc-v <span class="dim">//</span> game of life</h1>
+                <span id="version">v0.3</span>
+            </div>
+            <div id="readouts">
+                <div class="readout">
+                    <span class="readout-key">gen</span>
+                    <span class="readout-val" id="r-gen">0</span>
+                </div>
+                <div class="readout">
+                    <span class="readout-key">pop</span>
+                    <span class="readout-val" id="r-pop">0</span>
+                </div>
+                <div class="readout">
+                    <span class="readout-key">density</span>
+                    <span class="readout-val" id="r-density">0%</span>
+                </div>
+                <div class="readout">
+                    <span class="readout-key">clusters</span>
+                    <span class="readout-val" id="r-clusters">0</span>
+                </div>
+                <div class="readout">
+                    <span class="readout-key">rate</span>
+                    <span class="readout-val" id="r-rate">+0/-0</span>
+                </div>
+                <div class="readout">
+                    <span class="readout-key">status</span>
+                    <span class="readout-val" id="r-status">idle</span>
+                </div>
+            </div>
+        </header>
+
+        <div id="workspace">
+            <aside id="tools">
+                <div id="transport">
+                    <button id="btn-run" class="tbtn tbtn-go">run</button>
+                    <button id="btn-step" class="tbtn">step</button>
+                    <button id="btn-undo" class="tbtn">undo</button>
+                    <button id="btn-clear" class="tbtn tbtn-red">clear</button>
+                </div>
+
+                <div class="tool-row">
+                    <label for="speed-slider">speed</label>
+                    <input type="range" id="speed-slider" min="1" max="60" value="12">
+                    <span id="speed-readout">12/s</span>
+                </div>
+
+                <div class="tool-row">
+                    <label for="grid-size">grid</label>
+                    <select id="grid-size">
+                        <option value="32">32x32</option>
+                        <option value="48">48x48</option>
+                        <option value="64" selected>64x64</option>
+                        <option value="96">96x96</option>
+                        <option value="128">128x128</option>
+                    </select>
+                </div>
+
+                <div class="tool-row">
+                    <label>edges</label>
+                    <div class="toggle-group">
+                        <button class="toggle active" data-edge="wrap">wrap</button>
+                        <button class="toggle" data-edge="dead">dead</button>
+                    </div>
+                </div>
+
+                <section class="tool-section">
+                    <h2 class="section-head">patterns</h2>
+                    <div class="tool-row">
+                        <label>rotate</label>
+                        <div class="toggle-group">
+                            <button class="toggle rot-toggle active" data-rot="0">0</button>
+                            <button class="toggle rot-toggle" data-rot="90">90</button>
+                            <button class="toggle rot-toggle" data-rot="180">180</button>
+                            <button class="toggle rot-toggle" data-rot="270">270</button>
+                        </div>
+                    </div>
+                    <div id="pattern-list"></div>
+                </section>
+
+                <section class="tool-section">
+                    <h2 class="section-head">settings</h2>
+                    <div class="tool-row">
+                        <label>color</label>
+                        <div id="theme-swatches"></div>
+                    </div>
+                    <div class="tool-row">
+                        <label for="rule-b">birth</label>
+                        <input type="text" id="rule-b" value="3" class="tinput" placeholder="3">
+                    </div>
+                    <div class="tool-row">
+                        <label for="rule-s">survive</label>
+                        <input type="text" id="rule-s" value="2,3" class="tinput" placeholder="2,3">
+                    </div>
+                    <button id="btn-apply-rules" class="tbtn tbtn-full">apply rules</button>
+                </section>
+
+                <section class="tool-section">
+                    <h2 class="section-head">about</h2>
+                    <p class="about">
+                        Conway's Game of Life: each cell lives or dies based on
+                        how many neighbors it has. You set up the initial state,
+                        hit run, and watch what happens.
+                    </p>
+                    <p class="about">
+                        The grid updates iteratively, one generation at a time.
+                        The cluster counter uses recursive flood fill to find
+                        connected groups. Both concepts show up all over the
+                        numerical codes we're porting to RISC-V this summer
+                        through the MIT mentorship (Numerical Recipes, HPC apps,
+                        ML kernels).
+                    </p>
+                    <p class="about">
+                        Patterns are named after real RISC-V tools: GCC
+                        cross-compiler, LLVM backend, QEMU, Spike ISA sim,
+                        OpenSBI firmware, and so on.
+                    </p>
+                    <div class="note">
+                        Iteration: stepGeneration() walks the grid cell by cell.
+                        Recursion: floodFill() finds connected clusters by
+                        visiting neighbors recursively.
+                    </div>
+                </section>
+            </aside>
+
+            <div id="viewport">
+                <div id="canvas-wrap">
+                    <canvas id="grid-canvas"></canvas>
+                </div>
+                <canvas id="spark-canvas" height="48"></canvas>
+                <div id="bar">
+                    <button id="btn-random" class="tbtn">random</button>
+                    <button id="btn-export" class="tbtn">export</button>
+                    <button id="btn-import" class="tbtn">import</button>
+                    <span id="draw-indicator">pencil</span>
+                    <button id="btn-gridlines" class="tbtn">gridlines</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box"></div>
+
+    <div id="import-modal" class="modal hidden">
+        <div class="modal-inner">
+            <h3>import state</h3>
+            <textarea id="import-text" placeholder="paste exported JSON here"></textarea>
+            <div class="modal-btns">
+                <button id="btn-import-ok" class="tbtn tbtn-go">load</button>
+                <button id="btn-import-no" class="tbtn">cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="life.js"></script>
+</body>
+</html>
